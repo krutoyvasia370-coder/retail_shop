@@ -1,0 +1,13 @@
+{% extends 'shop/base.html' %}
+{% block title %}Изменение роли{% endblock %}
+{% block content %}
+<h2 class="mb-3">Назначить / изменить роль: {{ target_user.username }}</h2>
+<div class="card shadow-sm"><div class="card-body">
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="btn btn-primary">Сохранить</button>
+        <a href="{% url 'users_list' %}" class="btn btn-secondary">Отмена</a>
+    </form>
+</div></div>
+{% endblock %}

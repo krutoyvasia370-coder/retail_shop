@@ -1,0 +1,82 @@
+{% extends 'shop/base.html' %}
+{% block title %}Поставки{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Поставки и поставщики</h2>
+    <a href="{% url 'supplier_create' %}" class="btn btn-outline-light">Добавить поставщика</a>
+</div>
+
+<div class="card shadow-sm mb-4"><div class="card-body">
+    <h5 class="mb-3">Оформить приход</h5>
+    <form method="post" class="row g-2">
+        {% csrf_token %}
+        <div class="col-md-3">
+            <select name="supplier_id" class="form-select" required>
+                <option value="">Поставщик...</option>
+                {% for s in suppliers %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select name="product_id" class="form-select" required>
+                <option value="">Товар...</option>
+                {% for p in products %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2"><input type="number" name="quantity" class="form-control" min="1" placeholder="Кол-во" required></div>
+        <div class="col-md-2"><input type="number" step="0.01" name="purchase_price" class="form-control" min="0" placeholder="Цена зак." required></div>
+        <div class="col-md-2">
+            <button class="btn btn-success w-100">Провести</button>
+        </div>
+    </form>
+</div></div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header fw-semibold">Закрепление товаров за поставщиками</div>
+    <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead><tr><th>Товар</th><th>Текущий поставщик</th><th style="width: 340px;">Изменить поставщика</th></tr></thead>
+            <tbody>
+            {% for p in products %}
+                <tr>
+                    <td>{{ p.name }}</td>
+                    <td>{{ p.supplier.name|default:"Не назначен" }}</td>
+                    <td>
+                        <form method="post" action="{% url 'assign_product_supplier' %}" class="d-flex gap-2">
+                            {% csrf_token %}
+                            <input type="hidden" name="product_id" value="{{ p.id }}">
+                            <select name="supplier_id" class="form-select form-select-sm">
+                                <option value="">Без поставщика</option>
+                                {% for s in suppliers %}
+                                    <option value="{{ s.id }}" {% if p.supplier_id == s.id %}selected{% endif %}>{{ s.name }}</option>
+                                {% endfor %}
+                            </select>
+                            <button class="btn btn-sm btn-primary">Сохранить</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<h5 class="mb-2">История поставок</h5>
+<div class="card shadow-sm">
+    <table class="table mb-0">
+        <thead><tr><th>№</th><th>Дата</th><th>Поставщик</th><th>Позиции</th><th>Сумма</th></tr></thead>
+        <tbody>
+        {% for sup in supplies %}
+            <tr>
+                <td>{{ sup.id }}</td>
+                <td>{{ sup.created_at|date:"d.m.Y H:i" }}</td>
+                <td>{{ sup.supplier.name }}</td>
+                <td>{% for i in sup.items.all %}{{ i.product.name }} ({{ i.quantity }} шт.){% endfor %}</td>
+                <td>{{ sup.total_cost }} ₽</td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="5" class="text-center text-muted py-3">Поставок пока нет</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends 'shop/base.html' %}
+{% block title %}Дашборд{% endblock %}
+{% block content %}
+<h2 class="mb-4">Сводка за сегодня</h2>
+
+{% if user_is_admin and pending_users_count > 0 %}
+<div class="alert alert-warning d-flex justify-content-between align-items-center mb-4">
+    <span>Новых регистраций без роли: <strong>{{ pending_users_count }}</strong></span>
+    <a href="{% url 'users_list' %}" class="btn btn-sm btn-warning text-dark">Назначить роли</a>
+</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm"><div class="card-body">
+            <div class="text-muted">Выручка за сегодня</div>
+            <h3 class="mt-2 mb-0">{{ revenue_today }} ₽</h3>
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm"><div class="card-body">
+            <div class="text-muted">Чеков пробито</div>
+            <h3 class="mt-2 mb-0">{{ checks_today }}</h3>
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm"><div class="card-body">
+            <div class="text-muted">Позиций в каталоге</div>
+            <h3 class="mt-2 mb-0">{{ total_products }}</h3>
+        </div></div>
+    </div>
+</div>
+
+{% if low_stock_products %}
+<div class="card low-stock-card shadow-sm">
+    <div class="card-header low-stock-header fw-semibold">
+        Товары с низким остатком (пора докупить)
+    </div>
+    <div class="card-body p-0">
+        <table class="table mb-0">
+            <thead><tr><th>Название</th><th>Остаток</th><th>Минимум</th></tr></thead>
+            <tbody>
+            {% for p in low_stock_products %}
+                <tr><td>{{ p.name }}</td><td class="text-danger fw-bold">{{ p.stock }}</td><td>{{ p.min_stock }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends 'shop/base.html' %}
+{% block title %}Отчёты{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Финансовые отчёты</h2>
+    <button type="button" onclick="window.print()" class="btn btn-primary no-print">Печать общего отчёта</button>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="card shadow-sm"><div class="card-body"><div class="text-muted">Выручка</div><h4 class="mb-0 mt-1">{{ revenue }} ₽</h4></div></div></div>
+    <div class="col-md-3"><div class="card shadow-sm"><div class="card-body"><div class="text-muted">Себестоимость</div><h4 class="mb-0 mt-1">{{ cost }} ₽</h4></div></div></div>
+    <div class="col-md-3"><div class="card shadow-sm"><div class="card-body"><div class="text-muted">Прибыль</div><h4 class="text-success mb-0 mt-1">{{ profit }} ₽</h4></div></div></div>
+    <div class="col-md-3"><div class="card shadow-sm"><div class="card-body"><div class="text-muted">Всего чеков</div><h4 class="mb-0 mt-1">{{ total_sales }}</h4></div></div></div>
+</div>
+
+<h5 class="mb-2">История чеков</h5>
+<div class="card shadow-sm mb-4">
+    <table class="table mb-0">
+        <thead><tr><th>№ чека</th><th>Дата</th><th>Кассир</th><th>Оплата</th><th>Сумма</th></tr></thead>
+        <tbody>
+        {% for s in sales %}
+            <tr>
+                <td>{{ s.id }}</td>
+                <td>{{ s.created_at|date:"d.m.Y H:i" }}</td>
+                <td>{{ s.cashier.username }}</td>
+                <td>{{ s.get_payment_method_display }}</td>
+                <td>{{ s.total_amount }} ₽</td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="5" class="text-center text-muted py-3">Чеков пока нет</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<h5>Товары к закупке (остаток ниже минимального)</h5>
+<div class="card shadow-sm">
+    <table class="table mb-0">
+        <thead><tr><th>Товар</th><th>Остаток</th><th>Минимум</th></tr></thead>
+        <tbody>
+        {% for p in low_stock_products %}
+            <tr><td>{{ p.name }}</td><td class="text-danger fw-bold">{{ p.stock }}</td><td>{{ p.min_stock }}</td></tr>
+        {% empty %}
+            <tr><td colspan="3" class="text-center text-muted py-3">Все товары в достатке</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

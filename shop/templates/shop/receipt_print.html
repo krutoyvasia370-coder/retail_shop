@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Чек №{{ sale.id }}</title>
+    <style>
+        body {
+            font-family: 'Geist', 'Courier New', monospace;
+            max-width: 380px;
+            margin: 24px auto;
+            color: #111;
+            background: #fff;
+        }
+        h2, p { margin: 4px 0; text-align: center; }
+        hr { border: none; border-top: 1px dashed #333; margin: 12px 0; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th, td { padding: 4px 0; text-align: left; }
+        td.num, th.num { text-align: right; }
+        .total { font-size: 18px; font-weight: 700; display: flex; justify-content: space-between; margin-top: 8px; }
+        .actions { margin-top: 20px; text-align: center; }
+        button { padding: 8px 16px; font-size: 14px; cursor: pointer; }
+        @media print { .actions { display: none; } }
+    </style>
+</head>
+<body>
+    <h2>ПРОДУКТОВЫЙ МАГАЗИН</h2>
+    <p>Кассовый чек №{{ sale.id }}</p>
+    <p>{{ sale.created_at|date:"d.m.Y H:i" }} · Кассир: {{ sale.cashier.username }}</p>
+    <hr>
+    <table>
+        <thead>
+            <tr><th>Товар</th><th class="num">Кол-во</th><th class="num">Сумма</th></tr>
+        </thead>
+        <tbody>
+        {% for line in lines %}
+            <tr>
+                <td>{{ line.name }}<br><small>{{ line.price }} ₽</small></td>
+                <td class="num">{{ line.quantity }}</td>
+                <td class="num">{{ line.subtotal }} ₽</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    <hr>
+    <div class="total">
+        <span>ИТОГО ({{ sale.get_payment_method_display }}):</span>
+        <span>{{ sale.total_amount }} ₽</span>
+    </div>
+    <p style="margin-top: 14px;">Спасибо за покупку!</p>
+    <div class="actions">
+        <button onclick="window.print()">Печать чека</button>
+    </div>
+</body>
+</html>

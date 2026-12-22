@@ -1,0 +1,99 @@
+{% extends 'shop/base.html' %}
+{% block title %}Касса{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Рабочее место кассира</h2>
+    {% if last_receipt %}
+    <a href="{% url 'receipt_print' last_receipt.pk %}" target="_blank" class="btn btn-outline-light">Печать чека №{{ last_receipt.id }}</a>
+    {% endif %}
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="post" id="pos-form">
+            {% csrf_token %}
+            <div id="items-container">
+                <div class="row g-2 mb-2 pos-row">
+                    <div class="col-md-7">
+                        <select name="product_id" class="form-select" required>
+                            <option value="">Выберите товар...</option>
+                            {% for p in products %}
+                            <option value="{{ p.id }}">{{ p.name }} — {{ p.selling_price }} ₽ (ост. {{ p.stock }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <input type="number" name="quantity" class="form-control" min="1" value="1" placeholder="Кол-во" required>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="button" class="btn btn-outline-light w-100 remove-row-btn">Удалить</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mt-3 align-items-center">
+                <button type="button" id="add-row-btn" class="btn btn-outline-light">Добавить товар в чек</button>
+                <div class="ms-auto d-flex gap-2 align-items-center">
+                    <select name="payment_method" class="form-select" style="width: 170px;">
+                        <option value="card">Карта</option>
+                        <option value="cash">Наличные</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary">Пробить чек</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<h5>Последние чеки</h5>
+<div class="card shadow-sm">
+    <table class="table mb-0">
+        <thead><tr><th>№ чека</th><th>Дата</th><th>Кассир</th><th>Оплата</th><th>Сумма</th><th></th></tr></thead>
+        <tbody>
+        {% for s in recent_sales %}
+            <tr>
+                <td>{{ s.id }}</td>
+                <td>{{ s.created_at|date:"d.m.Y H:i" }}</td>
+                <td>{{ s.cashier.username }}</td>
+                <td>{{ s.get_payment_method_display }}</td>
+                <td>{{ s.total_amount }} ₽</td>
+                <td class="text-end">
+                    <a href="{% url 'receipt_print' s.pk %}" target="_blank" class="btn btn-sm btn-outline-light">Чек</a>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="6" class="text-center text-muted py-3">Продаж пока нет</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const container = document.getElementById('items-container');
+    const addBtn = document.getElementById('add-row-btn');
+
+    function bindRemoveButtons() {
+        container.querySelectorAll('.remove-row-btn').forEach(btn => {
+            btn.onclick = () => {
+                const rows = container.querySelectorAll('.pos-row');
+                if (rows.length > 1) {
+                    btn.closest('.pos-row').remove();
+                }
+            };
+        });
+    }
+
+    addBtn.addEventListener('click', () => {
+        const firstRow = container.querySelector('.pos-row');
+        const clone = firstRow.cloneNode(true);
+        clone.querySelector('select').selectedIndex = 0;
+        clone.querySelector('input[type="number"]').value = 1;
+        container.appendChild(clone);
+        bindRemoveButtons();
+    });
+
+    bindRemoveButtons();
+});
+</script>
+{% endblock %}
